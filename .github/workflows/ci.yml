@@ -13,9 +13,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build foundry index
         run: python3 foundry/build.py
@@ -29,6 +30,7 @@ jobs:
       - name: Install OPA
         run: |
           curl -fsSL -o opa https://github.com/open-policy-agent/opa/releases/download/v1.23.3/opa_linux_amd64_static
+          echo "eb9f15fa31dcef64b0becae753dbd3e27ec6fe7641748614d4ea7903af50bd1c  opa" | sha256sum -c -
           chmod +x opa
           sudo mv opa /usr/local/bin/opa
           opa version
