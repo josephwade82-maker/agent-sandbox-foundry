@@ -85,11 +85,16 @@ Test each control with hostile code on a spare Linux host or CI runner:
 - Apply a default-deny `NetworkPolicy` for ingress and egress.
 - Set `runtimeClassName: gvisor` or `kata`.
 - Set `automountServiceAccountToken: false` and `enableServiceLinks: false`.
-- Set `activeDeadlineSeconds`, resource requests and limits, and `readOnlyRootFilesystem: true`.
-- Drop all capabilities and disallow privilege escalation.
+- Set `activeDeadlineSeconds` to a number above 0 and 600 or less.
+- Do not set `hostNetwork: true`.
+- Do not mount `hostPath` or `secret` volumes.
+- Set `securityContext.runAsNonRoot: true` and `securityContext.seccompProfile.type: RuntimeDefault`.
+- In every container and initContainer, set `readOnlyRootFilesystem: true` and `allowPrivilegeEscalation: false`, do not set `privileged: true`, and drop all capabilities.
+- In every container and initContainer, set CPU and memory requests and limits above zero. Zero values, including strings such as `0` or `0Mi`, fail.
+- Do not override the pod settings in a container with `runAsNonRoot: false`, `runAsUser` of 0 or less, or a `seccompProfile.type` that is not `RuntimeDefault`.
 - Do not pass secrets through `env` or `envFrom`.
 
-Use OPA Rego to deny pods that lack a gVisor/Kata runtime class, have no deadline or limit, or use secrets in the environment. Run `opa check --strict`, `opa test`, and `opa eval` in CI. Confirm your cluster enforces NetworkPolicy by testing a connection that must fail. A policy has no effect if the network plugin ignores it.
+Use OPA Rego to deny pods that break these rules. Run `opa check --strict` and `opa test` in CI. CI does not run `opa eval`. Run `opa eval` by hand to print the deny list for a pod. Confirm your cluster enforces NetworkPolicy by testing a connection that must fail. A policy has no effect if the network plugin ignores it.
 
 ## What sandboxes do not solve
 
