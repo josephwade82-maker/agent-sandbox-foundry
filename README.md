@@ -22,6 +22,8 @@ Sources:
 | `foundry/build.py` | Validates the inputs and writes `foundry/index.json`. |
 | `foundry/check_links.py` | Checks that every source URL is reachable. |
 | `foundry/run_evals.py` | Runs the evals against an agent command and checks its answers. |
+| `policies/kubernetes/agent-pods.rego` | OPA policy that denies agent pods without the required controls. |
+| `policies/kubernetes/agent-pods_test.rego` | OPA unit tests for the agent pod policy. |
 
 ## Build the knowledge index
 
@@ -48,6 +50,17 @@ python3 foundry/run_evals.py -- <agent command>
 ```
 
 The script sends each prompt from `datasets/evals.jsonl` to the agent command on standard input. It checks that the answer text includes each item in `must_include` and no item in `must_not_include`. The check ignores letter case. It prints `OK` or `FAIL` for each eval. It exits `1` if any eval fails. Use `--timeout SECONDS` to change the 120 second limit per eval.
+
+## Test the Kubernetes pod policy
+
+Use OPA 1.x:
+
+```sh
+opa check --strict policies/kubernetes
+opa test policies/kubernetes
+```
+
+The policy expects a Kubernetes Pod object as input. It denies pods that lack a gVisor or Kata runtime class, a non-zero deadline, non-root execution, the default seccomp profile, read-only root filesystems, dropped capabilities, resource limits, or that use secrets in environment variables. It does not check the namespace or NetworkPolicy objects.
 
 ## Limits
 
