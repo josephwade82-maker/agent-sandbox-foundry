@@ -53,14 +53,16 @@ Thirteen tests passed on Docker and gVisor. Each removed protection made a test 
 - Pod needs `runtimeClassName: gvisor` or `kata`. A missing field must be denied by a separate rule.
 - `automountServiceAccountToken: false` and `enableServiceLinks: false`.
 - `activeDeadlineSeconds` greater than 0 and 600 or less.
-- No `hostNetwork: true`.
+- No `hostNetwork`, `hostPID`, or `hostIPC`.
 - No `hostPath` or `secret` volumes.
+- Pod `runAsUser` must not be 0 or less.
+- No added capabilities, no `procMount: Unmasked`, and no host ports.
 - Read-only root, non-root user, `RuntimeDefault` seccomp, no privilege escalation, drop all capabilities.
 - CPU and memory requests and limits above zero. Zero strings such as `0` or `0Mi` do not pass.
 - No secrets in `env` or `envFrom`.
 - Check with `opa check --strict` and `opa test`. The project CI runs these two commands, and it does not run `opa eval`. Run `opa eval` by hand to print the deny set for a pod.
 
-The project policy in `policies/kubernetes/agent-pods.rego` also checks container and initContainer overrides. It denies `runAsNonRoot: false`, `runAsUser` of 0 or less, and a `seccompProfile.type` that is not `RuntimeDefault`.
+The project policy in `policies/kubernetes/agent-pods.rego` also checks container and initContainer overrides. It denies `runAsNonRoot: false`, `runAsUser` of 0 or less, and a `seccompProfile.type` that is not `RuntimeDefault`. It also denies host ports, added capabilities, any `procMount` other than `Default`, and a pod-level `runAsUser` of 0 or less.
 
 ## Limits of a sandbox
 

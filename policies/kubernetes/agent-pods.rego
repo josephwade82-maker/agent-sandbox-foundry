@@ -41,6 +41,16 @@ deny contains msg if {
 }
 
 deny contains msg if {
+	object.get(input.spec, "hostPID", false) == true
+	msg := "spec.hostPID must not be true"
+}
+
+deny contains msg if {
+	object.get(input.spec, "hostIPC", false) == true
+	msg := "spec.hostIPC must not be true"
+}
+
+deny contains msg if {
 	some volume in object.get(input.spec, "volumes", [])
 	object.get(volume, "hostPath", null) != null
 	msg := sprintf("volume %q must not use hostPath", [name(volume)])
@@ -55,6 +65,14 @@ deny contains msg if {
 deny contains msg if {
 	object.get(object.get(input.spec, "securityContext", {}), "runAsNonRoot", false) != true
 	msg := "spec.securityContext.runAsNonRoot must be true"
+}
+
+deny contains msg if {
+	pod_sc := object.get(input.spec, "securityContext", {})
+	run_as_user := object.get(pod_sc, "runAsUser", null)
+	is_number(run_as_user)
+	run_as_user <= 0
+	msg := "spec.securityContext.runAsUser must not be 0 or less"
 }
 
 deny contains msg if {
@@ -114,6 +132,30 @@ deny contains msg if {
 	drops := object.get(object.get(sc, "capabilities", {}), "drop", [])
 	not "ALL" in drops
 	msg := sprintf("container %q must drop all capabilities", [name(container)])
+}
+
+deny contains msg if {
+	some container in containers
+	sc := object.get(container, "securityContext", {})
+	adds := object.get(object.get(sc, "capabilities", {}), "add", [])
+	count(adds) > 0
+	msg := sprintf("container %q must not add capabilities", [name(container)])
+}
+
+deny contains msg if {
+	some container in containers
+	sc := object.get(container, "securityContext", {})
+	object.get(sc, "procMount", "Default") != "Default"
+	msg := sprintf("container %q must not set procMount to Unmasked", [name(container)])
+}
+
+deny contains msg if {
+	some container in containers
+	some port in object.get(container, "ports", [])
+	host_port := object.get(port, "hostPort", 0)
+	is_number(host_port)
+	host_port > 0
+	msg := sprintf("container %q must not use a host port", [name(container)])
 }
 
 deny contains msg if {

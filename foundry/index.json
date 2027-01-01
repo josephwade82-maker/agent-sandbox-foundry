@@ -21,13 +21,13 @@
     {
       "name": "secure-agent-sandbox",
       "path": "skills/secure-agent-sandbox/SKILL.md",
-      "sha256": "f90fab05a9b084745a80c0a77365baeea2725da3402da072b1ccf5b925a52b68"
+      "sha256": "36950a451d0264065bddaae57d6c05cb35fa397ff468f5bec4c6251f1f229c6e"
     }
   ],
   "knowledge": [
     {
       "path": "knowledge/agent-sandbox-security.md",
-      "sha256": "ba4c78bc2d9e07377e04a397664af93ad130d0f7e38c252d960a23585e51ee81"
+      "sha256": "f8ef3632fd92b42d6ef05d1c3ab1690a154cc4b0442d976f4d351a1a23b050cd"
     },
     {
       "path": "knowledge/docker-sandboxes.md",

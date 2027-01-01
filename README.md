@@ -49,7 +49,7 @@ To run the evals against an agent:
 python3 foundry/run_evals.py -- <agent command>
 ```
 
-The script sends each prompt from `datasets/evals.jsonl` to the agent command on standard input. It checks that the answer text includes each item in `must_include` and no item in `must_not_include`. The check ignores letter case. It prints `OK` or `FAIL` for each eval. It exits `1` if any eval fails. Use `--timeout SECONDS` to change the 120 second limit per eval. The timeout must be greater than zero.
+The script sends each prompt from `datasets/evals.jsonl` to the agent command on standard input. It checks that the answer text includes each item in `must_include` and no item in `must_not_include`. The check ignores letter case. It prints `OK` or `FAIL` for each eval. It exits `1` if any eval fails. Use `--timeout SECONDS` to change the 10 second limit per eval. The timeout must be greater than zero.
 
 ## Test the Kubernetes pod policy
 
@@ -65,10 +65,11 @@ The policy expects a Kubernetes Pod object as input. It denies a pod when any of
 - `spec.runtimeClassName` is not `gvisor` or `kata`.
 - `spec.automountServiceAccountToken` or `spec.enableServiceLinks` is not `false`.
 - `spec.activeDeadlineSeconds` is missing, not a number, zero or less, or over 600.
-- `spec.hostNetwork` is `true`.
+- `spec.hostNetwork`, `spec.hostPID`, or `spec.hostIPC` is `true`.
 - A volume uses `hostPath` or `secret`.
-- `spec.securityContext.runAsNonRoot` is not `true`, or `spec.securityContext.seccompProfile.type` is not `RuntimeDefault`.
+- `spec.securityContext.runAsNonRoot` is not `true`, `spec.securityContext.seccompProfile.type` is not `RuntimeDefault`, or `spec.securityContext.runAsUser` is 0 or less.
 - A container or initContainer sets `runAsNonRoot` to `false`, sets `runAsUser` to 0 or less, or sets `seccompProfile.type` to a value other than `RuntimeDefault`.
+- A container or initContainer sets `procMount` to a value other than `Default`, adds a capability, or sets a `hostPort` above 0.
 - A container or initContainer does not set `readOnlyRootFilesystem: true` or `allowPrivilegeEscalation: false`, sets `privileged: true`, or does not drop all capabilities.
 - A container or initContainer does not set CPU and memory requests and limits to values above zero. Numbers and resource strings such as `256Mi` pass. Zero strings such as `0` or `0Mi` fail.
 - A container uses `secretKeyRef` in `env` or `secretRef` in `envFrom`.

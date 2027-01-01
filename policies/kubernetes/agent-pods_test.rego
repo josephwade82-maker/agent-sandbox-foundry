@@ -88,6 +88,52 @@ test_host_network_denied if {
 	denied(pod, "hostNetwork")
 }
 
+test_host_pid_denied if {
+	pod := json.patch(valid_pod, [{"op": "add", "path": "/spec/hostPID", "value": true}])
+	denied(pod, "hostPID")
+}
+
+test_host_ipc_denied if {
+	pod := json.patch(valid_pod, [{"op": "add", "path": "/spec/hostIPC", "value": true}])
+	denied(pod, "hostIPC")
+}
+
+test_host_port_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/containers/0/ports",
+		"value": [{"containerPort": 8080, "hostPort": 8080}],
+	}])
+	denied(pod, "host port")
+}
+
+test_added_capability_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/containers/0/securityContext/capabilities/add",
+		"value": ["NET_ADMIN"],
+	}])
+	denied(pod, "must not add capabilities")
+}
+
+test_proc_mount_unmasked_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/containers/0/securityContext/procMount",
+		"value": "Unmasked",
+	}])
+	denied(pod, "procMount")
+}
+
+test_pod_run_as_user_zero_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/securityContext/runAsUser",
+		"value": 0,
+	}])
+	denied(pod, "spec.securityContext.runAsUser")
+}
+
 test_host_path_volume_denied if {
 	pod := json.patch(valid_pod, [{
 		"op": "add",

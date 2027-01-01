@@ -86,10 +86,11 @@ Test each control with hostile code on a spare Linux host or CI runner:
 - Set `runtimeClassName: gvisor` or `kata`.
 - Set `automountServiceAccountToken: false` and `enableServiceLinks: false`.
 - Set `activeDeadlineSeconds` to a number above 0 and 600 or less.
-- Do not set `hostNetwork: true`.
+- Do not set `hostNetwork: true`, `hostPID: true`, or `hostIPC: true`.
 - Do not mount `hostPath` or `secret` volumes.
-- Set `securityContext.runAsNonRoot: true` and `securityContext.seccompProfile.type: RuntimeDefault`.
+- Set `securityContext.runAsNonRoot: true` and `securityContext.seccompProfile.type: RuntimeDefault`. Do not set the pod `runAsUser` to 0 or less.
 - In every container and initContainer, set `readOnlyRootFilesystem: true` and `allowPrivilegeEscalation: false`, do not set `privileged: true`, and drop all capabilities.
+- In every container and initContainer, do not add capabilities, do not set `procMount: Unmasked`, and do not set a `hostPort` above 0.
 - In every container and initContainer, set CPU and memory requests and limits above zero. Zero values, including strings such as `0` or `0Mi`, fail.
 - Do not override the pod settings in a container with `runAsNonRoot: false`, `runAsUser` of 0 or less, or a `seccompProfile.type` that is not `RuntimeDefault`.
 - Do not pass secrets through `env` or `envFrom`.
