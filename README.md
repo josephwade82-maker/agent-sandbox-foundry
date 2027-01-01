@@ -14,7 +14,7 @@ Sources:
 | `skills/docker-sandboxes/SKILL.md` | Steps for running a coding agent in a Docker Sandbox and testing its limits. |
 | `skills/secure-agent-sandbox/SKILL.md` | Rules and commands for locked-down Docker execution, egress control, and Kubernetes with OPA. |
 | `knowledge/docker-sandboxes.md` | Notes from the Docker Sandboxes tutorial. |
-| `knowledge/agent-code-isolation.md` | Notes from the sandbox security guide. |
+| `knowledge/agent-sandbox-security.md` | Notes from the sandbox security guide. |
 | `datasets/sources.jsonl` | Source records with URLs and key points. |
 | `datasets/controls.jsonl` | Risks, controls, and checks. |
 | `datasets/qa.jsonl` | Question and answer pairs for study. |
