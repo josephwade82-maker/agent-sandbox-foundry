@@ -20,6 +20,7 @@ Sources:
 | `datasets/qa.jsonl` | Question and answer pairs for study. |
 | `datasets/evals.jsonl` | Simple checks for agent answers about sandbox rules. |
 | `foundry/build.py` | Validates the inputs and writes `foundry/index.json`. |
+| `foundry/check_links.py` | Checks that every source URL is reachable. |
 
 ## Build the knowledge index
 
@@ -30,6 +31,14 @@ python3 foundry/build.py
 ```
 
 The script checks the JSONL files, skill front matter, and knowledge files. It writes `foundry/index.json` with counts, sources, and SHA-256 hashes. It exits `1` on any error.
+
+To check the source links:
+
+```sh
+python3 foundry/check_links.py
+```
+
+This script sends a request to each URL in `datasets/sources.jsonl`. It prints `OK` or `BROKEN` for each source. It exits `1` if any link fails.
 
 ## Limits
 

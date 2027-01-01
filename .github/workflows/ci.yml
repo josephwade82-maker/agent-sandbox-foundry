@@ -20,3 +20,6 @@ jobs:
 
       - name: Check index is up to date
         run: git diff --exit-code -- foundry/index.json
+
+      - name: Check source links
+        run: python3 foundry/check_links.py
