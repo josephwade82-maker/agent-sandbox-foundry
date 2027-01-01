@@ -8,11 +8,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = {
-    "sources.jsonl": ("id", "title", "url", "topics", "key_points"),
-    "controls.jsonl": ("id", "source", "risk", "control", "check"),
-    "qa.jsonl": ("id", "source", "question", "answer"),
-    "evals.jsonl": ("id", "source", "prompt", "must_include", "must_not_include"),
+STRING = "string"
+STRING_LIST = "string list"
+SCHEMA = {
+    "sources.jsonl": {
+        "id": STRING, "title": STRING, "url": STRING,
+        "topics": STRING_LIST, "key_points": STRING_LIST,
+    },
+    "controls.jsonl": {
+        "id": STRING, "source": STRING, "risk": STRING,
+        "control": STRING, "check": STRING,
+    },
+    "qa.jsonl": {
+        "id": STRING, "source": STRING, "question": STRING, "answer": STRING,
+    },
+    "evals.jsonl": {
+        "id": STRING, "source": STRING, "prompt": STRING,
+        "must_include": STRING_LIST, "must_not_include": STRING_LIST,
+    },
 }
 
 
@@ -20,10 +33,19 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def valid_value(value, kind):
+    if kind == STRING:
+        return isinstance(value, str) and bool(value.strip())
+    if not isinstance(value, list) or not value:
+        return False
+    return all(isinstance(item, str) and item.strip() for item in value)
+
+
 def main():
     datasets = {}
     sources = []
-    for name, fields in FIELDS.items():
+    source_ids = set()
+    for name, schema in SCHEMA.items():
         path = ROOT / "datasets" / name
         if not path.is_file():
             sys.exit(f"FAIL: missing dataset: {name}")
@@ -37,9 +59,13 @@ def main():
                 sys.exit(f"FAIL: {name}:{number}: bad JSON: {error}")
             if not isinstance(row, dict):
                 sys.exit(f"FAIL: {name}:{number}: line must be an object")
-            for key in fields:
-                if not row.get(key):
+            for key, kind in schema.items():
+                if key not in row:
                     sys.exit(f"FAIL: {name}:{number}: missing {key}")
+                if not valid_value(row[key], kind):
+                    sys.exit(f"FAIL: {name}:{number}: {key} must be a non-empty {kind}")
+            if "source" in row and row["source"] not in source_ids:
+                sys.exit(f"FAIL: {name}:{number}: unknown source id {row['source']!r}")
             if row["id"] in seen:
                 sys.exit(f"FAIL: {name}:{number}: duplicate id {row['id']}")
             seen.add(row["id"])
@@ -48,6 +74,7 @@ def main():
             sys.exit(f"FAIL: {name}: no rows")
         datasets[name] = {"rows": len(rows), "sha256": digest(path)}
         if name == "sources.jsonl":
+            source_ids = set(seen)
             sources = [{"id": r["id"], "url": r["url"], "title": r["title"]} for r in rows]
 
     skills = []

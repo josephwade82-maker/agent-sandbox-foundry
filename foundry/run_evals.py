@@ -22,6 +22,8 @@ def parse_args(argv):
                 timeout = int(argv[index + 1])
             except ValueError:
                 sys.exit(f"FAIL: bad timeout value: {argv[index + 1]!r}")
+            if timeout <= 0:
+                sys.exit(f"FAIL: timeout must be greater than zero: {timeout}")
             index += 2
         elif arg == "--":
             agent = argv[index + 1:]
@@ -40,11 +42,56 @@ def check_row(row, answer):
     return missing, found
 
 
+def load_source_ids():
+    path = ROOT / "datasets" / "sources.jsonl"
+    if not path.is_file():
+        sys.exit("FAIL: missing dataset: sources.jsonl")
+    ids = set()
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as error:
+            sys.exit(f"FAIL: sources.jsonl:{number}: bad JSON: {error}")
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+            sys.exit(f"FAIL: sources.jsonl:{number}: bad row")
+        ids.add(row["id"])
+    return ids
+
+
+def valid_non_empty_string(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def valid_string_list(value):
+    return (isinstance(value, list) and bool(value)
+            and all(valid_non_empty_string(item) for item in value))
+
+
+def validate_row(row, source_ids):
+    if not isinstance(row, dict):
+        raise TypeError("line must be an object")
+    for key in ("id", "source", "prompt"):
+        if key not in row:
+            raise KeyError(key)
+        if not valid_non_empty_string(row[key]):
+            raise TypeError(f"{key} must be a non-empty string")
+    for key in ("must_include", "must_not_include"):
+        if key not in row:
+            raise KeyError(key)
+        if not valid_string_list(row[key]):
+            raise TypeError(f"{key} must be a non-empty list of strings")
+    if row["source"] not in source_ids:
+        raise ValueError(f"unknown source id {row['source']!r}")
+
+
 def main():
     timeout, agent = parse_args(sys.argv[1:])
     path = ROOT / "datasets" / "evals.jsonl"
     if not path.is_file():
         sys.exit("FAIL: missing dataset: evals.jsonl")
+    source_ids = load_source_ids()
     failures = 0
     total = 0
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -52,11 +99,8 @@ def main():
             continue
         try:
             row = json.loads(line)
-            required = ("id", "prompt", "must_include", "must_not_include")
-            for key in required:
-                if key not in row:
-                    raise KeyError(key)
-        except (json.JSONDecodeError, KeyError, TypeError) as error:
+            validate_row(row, source_ids)
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             print(f"FAIL: evals.jsonl:{number}: bad row: {error}")
             failures += 1
             continue
