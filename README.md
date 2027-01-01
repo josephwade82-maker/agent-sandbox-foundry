@@ -79,7 +79,7 @@ The policy expects a Kubernetes Pod object as input. It denies a pod when any of
 
 The policy does not check the namespace or NetworkPolicy objects.
 
-CI runs `foundry/build.py`, the index diff check, `foundry/check_links.py`, `opa check --strict`, `opa test`, and `opa eval` on each example pod manifest. The good pod must return no deny messages, and each bad pod must return at least one. CI does not run `opa eval` on other files. The job has a 15 minute timeout, and `actions/checkout` is pinned to the `v7.0.1` commit SHA.
+CI runs `foundry/build.py`, the index diff check, `foundry/check_links.py`, `opa check --strict`, `opa test`, and `opa eval` on each example pod manifest. The good pod must return no deny messages, and each bad pod must return at least one. CI also checks that `examples/network-policy-deny-all.yaml` parses as YAML and lists both `Ingress` and `Egress` in `spec.policyTypes`. The job has a 15 minute timeout, and `actions/checkout` is pinned to the `v7.0.1` commit SHA.
 
 ## Limits
 

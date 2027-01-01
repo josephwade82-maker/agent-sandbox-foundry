@@ -56,3 +56,12 @@ jobs:
             echo "$pod: deny count=$count"
             test "$count" -gt 0
           done
+
+      - name: Check example NetworkPolicy
+        run: |
+          set -euo pipefail
+          doc=$(opa eval --format raw \
+            --input examples/network-policy-deny-all.yaml \
+            '{"kind": input.kind, "types": input.spec.policyTypes}')
+          echo "examples/network-policy-deny-all.yaml: $doc"
+          python3 -c 'import json, sys; d = json.loads(sys.argv[1]); assert d["kind"] == "NetworkPolicy"; assert "Ingress" in d["types"] and "Egress" in d["types"]' "$doc"
