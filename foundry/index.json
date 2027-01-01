@@ -1,0 +1,55 @@
+{
+  "project": "agent-sandbox-foundry",
+  "sources": [
+    {
+      "id": "docker-sandboxes",
+      "url": "https://docs.docker.com/learn/content/run-your-first-sandbox",
+      "title": "Run your first AI agent in a Docker Sandbox"
+    },
+    {
+      "id": "sandboxing-ai-agents",
+      "url": "https://policyascode.dev/guides/sandboxing-ai-agents",
+      "title": "Sandboxing AI Agents: Isolate the Code They Run"
+    }
+  ],
+  "skills": [
+    {
+      "name": "docker-sandboxes",
+      "path": "skills/docker-sandboxes/SKILL.md",
+      "sha256": "1379deb943df7b87ee173ad8d66c742757667e48c4b61c3fcabe5eb00495d03d"
+    },
+    {
+      "name": "secure-agent-sandbox",
+      "path": "skills/secure-agent-sandbox/SKILL.md",
+      "sha256": "b9d90fc9bc2028d6323fa6c37cb3e4cd1f846c8baacd4fe25cf0bbdb732af35a"
+    }
+  ],
+  "knowledge": [
+    {
+      "path": "knowledge/agent-sandbox-security.md",
+      "sha256": "94246cbebcc6db43c2f66fd94591b2c852917402439efca0664dbe17ce4c3834"
+    },
+    {
+      "path": "knowledge/docker-sandboxes.md",
+      "sha256": "bef55f8ca43054a39a3447c7e8ff7ce3d799690fd3d0300d869daee87ab9c35d"
+    }
+  ],
+  "datasets": {
+    "sources.jsonl": {
+      "rows": 2,
+      "sha256": "b4d5aaa24cc5fd3aefa7f16de29433238ef58d0a953b9e82a25e3284a6cf4e8f"
+    },
+    "controls.jsonl": {
+      "rows": 12,
+      "sha256": "c154bec005a0f0d6684d51bbc5bca379cdd5e945efa42f1ea0791a0963d1ad7f"
+    },
+    "qa.jsonl": {
+      "rows": 12,
+      "sha256": "72ba9517b20ac31979385d119f7593e26427a7224ea01157667efcff18ad3aa6"
+    },
+    "evals.jsonl": {
+      "rows": 5,
+      "sha256": "61237251c52a5bf7e10e5cd4c6b52004693887a45036009a490828cb1ed66815"
+    }
+  }
+}
