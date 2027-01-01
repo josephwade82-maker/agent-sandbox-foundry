@@ -39,3 +39,20 @@ jobs:
         run: |
           opa check --strict policies/kubernetes
           opa test policies/kubernetes
+
+      - name: Check example manifests
+        run: |
+          set -euo pipefail
+          deny_count() {
+            opa eval --format raw \
+              --data policies/kubernetes/agent-pods.rego \
+              --input "$1" 'count(data.agentpods.deny)' | tr -d '[:space:]'
+          }
+          good=$(deny_count examples/good-pod.yaml)
+          echo "examples/good-pod.yaml: deny count=$good"
+          test "$good" = "0"
+          for pod in examples/bad-pod-*.yaml; do
+            count=$(deny_count "$pod")
+            echo "$pod: deny count=$count"
+            test "$count" -gt 0
+          done

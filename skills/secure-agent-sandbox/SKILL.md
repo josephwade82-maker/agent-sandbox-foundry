@@ -95,7 +95,7 @@ Test each control with hostile code on a spare Linux host or CI runner:
 - Do not override the pod settings in a container with `runAsNonRoot: false`, `runAsUser` of 0 or less, or a `seccompProfile.type` that is not `RuntimeDefault`.
 - Do not pass secrets through `env` or `envFrom`.
 
-Use OPA Rego to deny pods that break these rules. Run `opa check --strict` and `opa test` in CI. CI does not run `opa eval`. Run `opa eval` by hand to print the deny list for a pod. Confirm your cluster enforces NetworkPolicy by testing a connection that must fail. A policy has no effect if the network plugin ignores it.
+Use OPA Rego to deny pods that break these rules. Run `opa check --strict` and `opa test` in CI. CI also runs `opa eval` on the example pod manifests in `examples/`. Run `opa eval` by hand to print the deny list for any pod. Confirm your cluster enforces NetworkPolicy by testing a connection that must fail. A policy has no effect if the network plugin ignores it.
 
 ## What sandboxes do not solve
 

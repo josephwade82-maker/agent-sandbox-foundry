@@ -24,6 +24,9 @@ Sources:
 | `foundry/run_evals.py` | Runs the evals against an agent command and checks its answers. |
 | `policies/kubernetes/agent-pods.rego` | OPA policy that denies agent pods without the required controls. |
 | `policies/kubernetes/agent-pods_test.rego` | OPA unit tests for the agent pod policy. |
+| `examples/good-pod.yaml` | Example agent pod that passes the policy. |
+| `examples/bad-pod-*.yaml` | Example pods that the policy must deny. |
+| `examples/network-policy-deny-all.yaml` | Example default-deny NetworkPolicy for the `agents` namespace. |
 
 ## Build the knowledge index
 
@@ -49,7 +52,7 @@ To run the evals against an agent:
 python3 foundry/run_evals.py -- <agent command>
 ```
 
-The script sends each prompt from `datasets/evals.jsonl` to the agent command on standard input. It checks that the answer text includes each item in `must_include` and no item in `must_not_include`. The check ignores letter case. It prints `OK` or `FAIL` for each eval. It exits `1` if any eval fails. Use `--timeout SECONDS` to change the 120 second limit per eval. The timeout must be greater than zero.
+The script sends each prompt from `datasets/evals.jsonl` to the agent command on standard input. It checks that the answer text includes each item in `must_include` and no item in `must_not_include`. The check ignores letter case. It prints `OK` or `FAIL` for each eval. It exits `1` if any eval fails. Use `--timeout SECONDS` to change the 10 second limit per eval. The timeout must be greater than zero.
 
 ## Test the Kubernetes pod policy
 
@@ -76,7 +79,7 @@ The policy expects a Kubernetes Pod object as input. It denies a pod when any of
 
 The policy does not check the namespace or NetworkPolicy objects.
 
-CI runs `foundry/build.py`, the index diff check, `foundry/check_links.py`, `opa check --strict`, and `opa test`. CI does not run `opa eval`. The job has a 15 minute timeout, and `actions/checkout` is pinned to the `v7.0.1` commit SHA.
+CI runs `foundry/build.py`, the index diff check, `foundry/check_links.py`, `opa check --strict`, `opa test`, and `opa eval` on each example pod manifest. The good pod must return no deny messages, and each bad pod must return at least one. CI does not run `opa eval` on other files. The job has a 15 minute timeout, and `actions/checkout` is pinned to the `v7.0.1` commit SHA.
 
 ## Limits
 
