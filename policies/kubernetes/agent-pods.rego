@@ -26,12 +26,30 @@ deny contains msg if {
 
 deny contains msg if {
 	not valid_deadline
-	msg := "spec.activeDeadlineSeconds must be set and greater than zero"
+	msg := "spec.activeDeadlineSeconds must be set, greater than zero, and 600 or less"
 }
 
 valid_deadline if {
 	is_number(input.spec.activeDeadlineSeconds)
 	input.spec.activeDeadlineSeconds > 0
+	input.spec.activeDeadlineSeconds <= 600
+}
+
+deny contains msg if {
+	object.get(input.spec, "hostNetwork", false) == true
+	msg := "spec.hostNetwork must not be true"
+}
+
+deny contains msg if {
+	some volume in object.get(input.spec, "volumes", [])
+	object.get(volume, "hostPath", null) != null
+	msg := sprintf("volume %q must not use hostPath", [name(volume)])
+}
+
+deny contains msg if {
+	some volume in object.get(input.spec, "volumes", [])
+	object.get(volume, "secret", null) != null
+	msg := sprintf("volume %q must not use secret", [name(volume)])
 }
 
 deny contains msg if {
@@ -43,6 +61,30 @@ deny contains msg if {
 	seccomp := object.get(object.get(input.spec, "securityContext", {}), "seccompProfile", {})
 	object.get(seccomp, "type", "") != "RuntimeDefault"
 	msg := "spec.securityContext.seccompProfile.type must be RuntimeDefault"
+}
+
+deny contains msg if {
+	some container in containers
+	sc := object.get(container, "securityContext", {})
+	object.get(sc, "runAsNonRoot", true) != true
+	msg := sprintf("container %q must not set runAsNonRoot to false", [name(container)])
+}
+
+deny contains msg if {
+	some container in containers
+	sc := object.get(container, "securityContext", {})
+	run_as_user := object.get(sc, "runAsUser", null)
+	is_number(run_as_user)
+	run_as_user <= 0
+	msg := sprintf("container %q must not set runAsUser to 0 or less", [name(container)])
+}
+
+deny contains msg if {
+	some container in containers
+	sc := object.get(container, "securityContext", {})
+	seccomp := object.get(sc, "seccompProfile", {})
+	object.get(seccomp, "type", "RuntimeDefault") != "RuntimeDefault"
+	msg := sprintf("container %q must not override seccompProfile.type", [name(container)])
 }
 
 deny contains msg if {
@@ -106,5 +148,7 @@ positive(value) if {
 
 positive(value) if {
 	is_string(value)
-	value != ""
+	num := regex.find_n(`^[0-9]+(\.[0-9]+)?`, value, 1)
+	count(num) == 1
+	to_number(num[0]) > 0
 }

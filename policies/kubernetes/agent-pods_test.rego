@@ -78,6 +78,63 @@ test_zero_deadline_denied if {
 	denied(pod, "activeDeadlineSeconds")
 }
 
+test_deadline_above_cap_denied if {
+	pod := json.patch(valid_pod, [{"op": "replace", "path": "/spec/activeDeadlineSeconds", "value": 601}])
+	denied(pod, "activeDeadlineSeconds")
+}
+
+test_host_network_denied if {
+	pod := json.patch(valid_pod, [{"op": "add", "path": "/spec/hostNetwork", "value": true}])
+	denied(pod, "hostNetwork")
+}
+
+test_host_path_volume_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/volumes",
+		"value": [{"name": "host", "hostPath": {"path": "/"}}],
+	}])
+	denied(pod, "hostPath")
+}
+
+test_secret_volume_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/volumes",
+		"value": [{"name": "creds", "secret": {"secretName": "agent-secret"}}],
+	}])
+	denied(pod, "must not use secret")
+}
+
+test_zero_string_resource_denied if {
+	pod := json.patch(valid_pod, [{"op": "replace", "path": "/spec/containers/0/resources/requests/cpu", "value": "0"}])
+	denied(pod, "resources.requests.cpu")
+}
+
+test_zero_millicpu_string_resource_denied if {
+	pod := json.patch(valid_pod, [{"op": "replace", "path": "/spec/containers/0/resources/limits/memory", "value": "0Mi"}])
+	denied(pod, "resources.limits.memory")
+}
+
+test_container_run_as_non_root_false_denied if {
+	pod := json.patch(valid_pod, [{"op": "add", "path": "/spec/containers/0/securityContext/runAsNonRoot", "value": false}])
+	denied(pod, "runAsNonRoot")
+}
+
+test_container_run_as_user_zero_denied if {
+	pod := json.patch(valid_pod, [{"op": "add", "path": "/spec/containers/0/securityContext/runAsUser", "value": 0}])
+	denied(pod, "runAsUser")
+}
+
+test_container_seccomp_unconfined_denied if {
+	pod := json.patch(valid_pod, [{
+		"op": "add",
+		"path": "/spec/containers/0/securityContext/seccompProfile",
+		"value": {"type": "Unconfined"},
+	}])
+	denied(pod, "seccompProfile")
+}
+
 test_missing_run_as_non_root_denied if {
 	pod := json.patch(valid_pod, [{"op": "replace", "path": "/spec/securityContext/runAsNonRoot", "value": false}])
 	denied(pod, "runAsNonRoot")
